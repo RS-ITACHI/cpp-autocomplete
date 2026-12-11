@@ -1,5 +1,22 @@
 #include <iostream>
+#include <string>
+#include <vector>
 #include "trie.hpp"
+
+void printSuggestions(TrieNode* root, const std::string& prefix) {
+    std::vector<std::string> suggestions = getSuggestions(root, prefix);
+
+    std::cout << "Suggestions for \"" << prefix << "\": ";
+    if (suggestions.empty()) {
+        std::cout << "(none)\n";
+        return;
+    }
+
+    for (const std::string& word : suggestions) {
+        std::cout << word << " ";
+    }
+    std::cout << "\n";
+}
 
 int main() {
     TrieNode* root = new TrieNode();
@@ -7,20 +24,21 @@ int main() {
     insertWord(root, "app");
     insertWord(root, "apple");
     insertWord(root, "ape");
-    insertWord(root, "apple"); // insert twice to test freq
+    insertWord(root, "application");
+    insertWord(root, "bat");
+    insertWord(root, "ball");
 
-    // std::boolalpha prints "true"/"false" instead of "1"/"0"
     std::cout << std::boolalpha;
+    std::cout << "searchWord(\"apple\"):  " << searchWord(root, "apple") << "\n";
+    std::cout << "searchWord(\"ap\"):     " << searchWord(root, "ap") << "\n";
+    std::cout << "startsWith(\"ap\"):     " << startsWith(root, "ap") << "\n";
+    std::cout << "startsWith(\"cat\"):    " << startsWith(root, "cat") << "\n\n";
 
-    std::cout << "search(\"app\"):      " << searchWord(root, "app") << "\n";
-    std::cout << "search(\"apple\"):    " << searchWord(root, "apple") << "\n";
-    std::cout << "search(\"ap\"):       " << searchWord(root, "ap") << "\n";
-    std::cout << "search(\"apply\"):    " << searchWord(root, "apply") << "\n";
-    std::cout << "startsWith(\"ap\"):   " << startsWith(root, "ap") << "\n";
-    std::cout << "startsWith(\"appl\"): " << startsWith(root, "appl") << "\n";
-    std::cout << "startsWith(\"bat\"):  " << startsWith(root, "bat") << "\n";
+    printSuggestions(root, "ap");
+    printSuggestions(root, "app");
+    printSuggestions(root, "ba");
+    printSuggestions(root, "cat");
 
-    // Note: Day 3 will add a proper recursive freeTrie(root) to delete ALL nodes!
-    delete root;
+    freeTrie(root);
     return 0;
 }

@@ -1,5 +1,7 @@
 #pragma once
 #include<string>
+#include<vector>
+
 const int ALPHABET_SIZE =26;
 
 struct TrieNode{
@@ -13,3 +15,7 @@ void insertWord(TrieNode* root,const std::string& word);
 bool searchWord(TrieNode* root,const std::string& word);
 
 bool startsWith(TrieNode* root,const std::string& prefix);
+
+std::vector<std::string> getSuggestions(TrieNode* root,const std::string& prefix);
+
+void freeTrie(TrieNode* root);
