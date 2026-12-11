@@ -1,6 +1,7 @@
 #include "trie.hpp"
+#include<algorithm>
 
-void insertWord(TrieNode* root,const std::string& word){
+void insertWord(TrieNode* root,const std::string& word,int count){
     if(root==NULL)return;
 
     TrieNode* curr =root;
@@ -17,7 +18,7 @@ void insertWord(TrieNode* root,const std::string& word){
     }
 
     curr->isEnd=true;
-    (curr->freq)++;
+    (curr->freq)+=count;
 
 }
 
@@ -61,20 +62,25 @@ void collectwords(TrieNode* Node,std::vector<std::string> &results,std::string& 
         }
     }
 }
-
-std::vector<std::string> getSuggestions(TrieNode* root,const std::string& prefix){
+TrieNode* findNode(TrieNode* root,const std::string& prefix,std::string& curr){
     TrieNode* temp=root;
-    if(root==NULL)return {};
-    std::string curr="";
+    if(root==NULL)return NULL;
     for(char c:prefix){
         
-        if(c<'a' || c>'z')return {};
+        if(c<'a' || c>'z')return NULL;
         int idx = c-'a';
-        if(temp->children[idx]==NULL)return {};
+        if(temp->children[idx]==NULL)return NULL;
         curr.push_back(c);
         temp = temp->children[idx];
-    }
+    }  
+    return temp;  
+}
 
+std::vector<std::string> getSuggestions(TrieNode* root,const std::string& prefix){
+    
+    std::string curr = "";
+    TrieNode* temp=findNode(root,prefix,curr);
+    if(temp==NULL)return {};
     std::vector<std::string> ans;
     collectwords(temp,ans,curr);
     
@@ -89,4 +95,44 @@ void freeTrie(TrieNode* root){
     }
 
     delete root;
+}
+
+static void collectSuggestions(TrieNode* Node,std::string& curr,std::vector<Suggestion>&results){
+    if(Node==NULL)return;
+
+    if(Node->isEnd){
+        results.push_back({curr,Node->freq});
+    }
+
+    for(int i=0;i<ALPHABET_SIZE;i++){
+        if(Node->children[i]!=NULL){
+            curr.push_back('a'+i);
+            collectSuggestions(Node->children[i],curr,results);
+            curr.pop_back();
+        }
+    }
+}
+
+static bool compareSuggestions(const Suggestion a, const Suggestion b){
+    if(a.freq!=b.freq){
+        return a.freq  > b.freq;
+    }
+    return a.word < b.word;
+}
+
+std::vector<Suggestion> getTopSuggestions(TrieNode* root,const std::string& prefix,int k){
+    if(k<=0)return {};
+    std::string curr="";
+    TrieNode* temp =findNode(root,prefix,curr);
+    if(temp==NULL)return {};
+
+    std::vector<Suggestion> results;
+    collectSuggestions(temp,curr,results);
+    std::sort(results.begin(),results.end(),compareSuggestions);
+
+    if(results.size()>static_cast<std::size_t>(k)){
+        results.resize(static_cast<std::size_t>(k));
+    }
+
+    return results;
 }

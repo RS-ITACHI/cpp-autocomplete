@@ -1,43 +1,48 @@
+#include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 #include "trie.hpp"
 
-void printSuggestions(TrieNode* root, const std::string& prefix) {
-    std::vector<std::string> suggestions = getSuggestions(root, prefix);
-
-    std::cout << "Suggestions for \"" << prefix << "\": ";
-    if (suggestions.empty()) {
-        std::cout << "(none)\n";
-        return;
-    }
-
-    for (const std::string& word : suggestions) {
-        std::cout << word << " ";
-    }
-    std::cout << "\n";
-}
-
 int main() {
+    std::ifstream file("words.txt");
+    if (!file.is_open()) {
+        std::cout << "Error: could not open words.txt\n";
+        return 1;
+    }
+
     TrieNode* root = new TrieNode();
+    std::string word;
+    int freq = 0;
+    int loadedCount = 0;
 
-    insertWord(root, "app");
-    insertWord(root, "apple");
-    insertWord(root, "ape");
-    insertWord(root, "application");
-    insertWord(root, "bat");
-    insertWord(root, "ball");
+    while (file >> word >> freq) {
+        insertWord(root, word, freq);
+        loadedCount++;
+    }
+    file.close();
 
-    std::cout << std::boolalpha;
-    std::cout << "searchWord(\"apple\"):  " << searchWord(root, "apple") << "\n";
-    std::cout << "searchWord(\"ap\"):     " << searchWord(root, "ap") << "\n";
-    std::cout << "startsWith(\"ap\"):     " << startsWith(root, "ap") << "\n";
-    std::cout << "startsWith(\"cat\"):    " << startsWith(root, "cat") << "\n\n";
+    std::cout << "Loaded " << loadedCount << " words from words.txt!\n";
+    std::cout << "Type a lowercase prefix (or 'quit' to exit):\n";
 
-    printSuggestions(root, "ap");
-    printSuggestions(root, "app");
-    printSuggestions(root, "ba");
-    printSuggestions(root, "cat");
+    std::string prefix;
+    while (true) {
+        std::cout << "\n> ";
+        if (!(std::cin >> prefix) || prefix == "quit") {
+            break;
+        }
+
+        std::vector<Suggestion> top = getTopSuggestions(root, prefix, 5);
+        if (top.empty()) {
+            std::cout << "  No suggestions found.\n";
+            continue;
+        }
+
+        for (std::size_t i = 0; i < top.size(); i++) {
+            std::cout << "  " << (i + 1) << ". " << top[i].word
+                      << " (freq: " << top[i].freq << ")\n";
+        }
+    }
 
     freeTrie(root);
     return 0;

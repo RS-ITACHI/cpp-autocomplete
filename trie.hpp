@@ -10,12 +10,19 @@ struct TrieNode{
     int freq=0;
 };
 
-void insertWord(TrieNode* root,const std::string& word);
+struct Suggestion{
+    std::string word;
+    int freq;
+};
+
+void insertWord(TrieNode* root,const std::string& word,int count=1);
 
 bool searchWord(TrieNode* root,const std::string& word);
 
 bool startsWith(TrieNode* root,const std::string& prefix);
 
 std::vector<std::string> getSuggestions(TrieNode* root,const std::string& prefix);
+
+std::vector<Suggestion> getTopSuggestions(TrieNode* root,const std::string& prefix, int k);
 
 void freeTrie(TrieNode* root);
