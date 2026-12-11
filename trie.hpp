@@ -1,5 +1,5 @@
 #pragma once
-
+#include<string>
 const int ALPHABET_SIZE =26;
 
 struct TrieNode{
@@ -7,3 +7,9 @@ struct TrieNode{
     bool isEnd = false;
     int freq=0;
 };
+
+void insertWord(TrieNode* root,const std::string& word);
+
+bool searchWord(TrieNode* root,const std::string& word);
+
+bool startsWith(TrieNode* root,const std::string& prefix);
