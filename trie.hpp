@@ -15,6 +15,8 @@ struct Suggestion{
     int freq;
 };
 
+std::string normalizeWord(const std::string& raw);
+
 void insertWord(TrieNode* root,const std::string& word,int count=1);
 
 bool searchWord(TrieNode* root,const std::string& word);

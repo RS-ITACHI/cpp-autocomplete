@@ -1,11 +1,15 @@
 #include "trie.hpp"
 #include<algorithm>
+#include<cctype>
 
 void insertWord(TrieNode* root,const std::string& word,int count){
     if(root==NULL)return;
 
+    std::string clean = normalizeWord(word);
+    if(clean.empty())return;
+
     TrieNode* curr =root;
-    for(char c:word){
+    for(char c:clean){
         if(c<'a' || c>'z')return;
 
         int idx = c-'a';
@@ -23,8 +27,11 @@ void insertWord(TrieNode* root,const std::string& word,int count){
 }
 
 
-bool searchWord(TrieNode* root,const std::string& word){
+bool searchWord(TrieNode* root,const std::string& clean){
     if(root==NULL)return false;
+    
+    std::string word = normalizeWord(clean);
+    if(word.empty())return false;
     TrieNode* curr = root;
     for(char c:word){
         if(c<'a' || c>'z')return false;
@@ -37,8 +44,10 @@ bool searchWord(TrieNode* root,const std::string& word){
     return curr->isEnd;
 }
 
-bool startsWith(TrieNode* root,const std::string& prefix){
+bool startsWith(TrieNode* root,const std::string& clean){
     if(root==NULL)return false;
+    std::string prefix = normalizeWord(clean);
+    if(prefix.empty())return false;
     TrieNode* curr = root;
     for(char c:prefix){
         if(c<'a' || c>'z')return false;
@@ -76,9 +85,13 @@ TrieNode* findNode(TrieNode* root,const std::string& prefix,std::string& curr){
     return temp;  
 }
 
-std::vector<std::string> getSuggestions(TrieNode* root,const std::string& prefix){
+std::vector<std::string> getSuggestions(TrieNode* root,const std::string& clean){
     
     std::string curr = "";
+
+    std::string prefix = normalizeWord(clean);
+    if(prefix.empty())return {};
+
     TrieNode* temp=findNode(root,prefix,curr);
     if(temp==NULL)return {};
     std::vector<std::string> ans;
@@ -120,9 +133,12 @@ static bool compareSuggestions(const Suggestion a, const Suggestion b){
     return a.word < b.word;
 }
 
-std::vector<Suggestion> getTopSuggestions(TrieNode* root,const std::string& prefix,int k){
+std::vector<Suggestion> getTopSuggestions(TrieNode* root,const std::string& clean,int k){
     if(k<=0)return {};
     std::string curr="";
+    std::string prefix = normalizeWord(clean);
+    if(prefix.empty())return {};
+
     TrieNode* temp =findNode(root,prefix,curr);
     if(temp==NULL)return {};
 
@@ -135,4 +151,18 @@ std::vector<Suggestion> getTopSuggestions(TrieNode* root,const std::string& pref
     }
 
     return results;
+}
+
+
+std::string normalizeWord(const std::string& raw){
+    std::string clean;
+    for(char c:raw){
+        unsigned char uch = static_cast<unsigned char>(c);
+        char lower = static_cast<char>(std::tolower(uch));
+        if(lower>='a' && lower<='z'){
+            clean.push_back(lower);
+        }
+
+    }
+    return clean;
 }
