@@ -1,3 +1,4 @@
+#include<queue>
 #include "trie.hpp"
 #include<algorithm>
 #include<cctype>
@@ -110,27 +111,34 @@ void freeTrie(TrieNode* root){
     delete root;
 }
 
-static void collectSuggestions(TrieNode* Node,std::string& curr,std::vector<Suggestion>&results){
-    if(Node==NULL)return;
+struct MinHeapCompare{
+    bool operator()(const Suggestion& a,const Suggestion& b)const{
+        if(a.freq!= b.freq){
+            return a.freq>b.freq;
+        }
+        return a.word<b.word;
+    }
+};
 
-    if(Node->isEnd){
-        results.push_back({curr,Node->freq});
+using MinHeap = std::priority_queue<Suggestion,std::vector<Suggestion>,MinHeapCompare>;
+
+static void collectTopK(TrieNode* node,std::string& curr,int k,MinHeap& minHeap){
+    if(node==NULL)return;
+
+    if(node->isEnd){
+        minHeap.push({curr,node->freq});
+        if(minHeap.size()>static_cast<std::size_t>(k)){
+            minHeap.pop();
+        }
     }
 
     for(int i=0;i<ALPHABET_SIZE;i++){
-        if(Node->children[i]!=NULL){
-            curr.push_back('a'+i);
-            collectSuggestions(Node->children[i],curr,results);
+        if(node->children[i] !=NULL){
+            curr.push_back(static_cast<char>('a'+i));
+            collectTopK(node->children[i],curr,k,minHeap);
             curr.pop_back();
         }
     }
-}
-
-static bool compareSuggestions(const Suggestion a, const Suggestion b){
-    if(a.freq!=b.freq){
-        return a.freq  > b.freq;
-    }
-    return a.word < b.word;
 }
 
 std::vector<Suggestion> getTopSuggestions(TrieNode* root,const std::string& clean,int k){
@@ -142,13 +150,15 @@ std::vector<Suggestion> getTopSuggestions(TrieNode* root,const std::string& clea
     TrieNode* temp =findNode(root,prefix,curr);
     if(temp==NULL)return {};
 
-    std::vector<Suggestion> results;
-    collectSuggestions(temp,curr,results);
-    std::sort(results.begin(),results.end(),compareSuggestions);
+    MinHeap minheap;
+    collectTopK(temp,curr,k,minheap);
 
-    if(results.size()>static_cast<std::size_t>(k)){
-        results.resize(static_cast<std::size_t>(k));
+    std::vector<Suggestion> results;
+    while(!minheap.empty()){
+        results.push_back(minheap.top());
+        minheap.pop();
     }
+    std::reverse(results.begin(),results.end());    
 
     return results;
 }
