@@ -51,12 +51,20 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
-    std::cout << "Type a prefix (or 'quit' to exit):\n";
+    std::cout << "Type a prefix, ':add' to insert, or 'quit' to exit:\n";
     std::string prefix;
     while (true) {
         std::cout << "\n> ";
         if (!(std::cin >> prefix) || prefix == "quit") {
             break;
+        }
+        if(prefix==":add"){
+            std::string newWord;
+            if(std::cin>>newWord){
+                insertWord(root,newWord,1);
+                std::cout<<" Added \""<<normalizeWord(newWord)<<"\" to the dictionary\n";
+            }
+            continue;
         }
 
         std::vector<Suggestion> top = getTopSuggestions(root, prefix, 5);
